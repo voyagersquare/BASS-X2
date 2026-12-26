@@ -1,0 +1,55 @@
+name: Build BASS-X2 (Windows 11 VST3)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-x64:
+    name: Windows 11 x64 VST3 & Standalone (MSVC)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Visual Studio 2022 x64)
+        run: >
+          cmake -B build-win -G "Visual Studio 17 2022" -A x64
+          -DBASSX2_BUILD_TESTS=ON
+
+      - name: Build BASS-X2 VST3, Standalone & Verification Suite (Release)
+        run: >
+          cmake --build build-win --config Release
+          --target BASS_X2_VST3 BASS_X2_Standalone VerifyBassX2
+          -- /m
+
+      - name: Run 50-Preset DSP Verification Suite
+        run: .\build-win\VerifyBassX2_artefacts\Release\VerifyBassX2.exe .\verify_win_out
+
+      - name: Package Windows 11 VST3 & Standalone Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/BASS-X2-Windows11-x64 | Out-Null
+          Copy-Item -Recurse -Force "build-win/BASS_X2_artefacts/Release/VST3/BASS-X2.vst3" "dist/BASS-X2-Windows11-x64/"
+          Copy-Item -Force "build-win/BASS_X2_artefacts/Release/Standalone/BASS-X2.exe" "dist/BASS-X2-Windows11-x64/"
+          @"
+          BASS-X2 — Windows 11 x64 VST3 Installation
+          ==========================================
+          1. Copy the folder 'BASS-X2.vst3' into:
+             C:\Program Files\Common Files\VST3\
+          2. Rescan VST3 plugins in your DAW (FL Studio, Ableton Live, Cubase, Reaper, MPC, Studio One).
+          3. Optionally run BASS-X2.exe to play standalone right away!
+          "@ | Set-Content -Encoding UTF8 "dist/BASS-X2-Windows11-x64/INSTALL_WINDOWS11.txt"
+          Compress-Archive -Path "dist/BASS-X2-Windows11-x64/*" -DestinationPath "dist/BASS-X2-Windows11-x64.zip" -Force
+
+      - name: Upload Windows 11 VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BASS-X2-Windows11-x64-VST3
+          path: dist/BASS-X2-Windows11-x64.zip
+          retention-days: 90

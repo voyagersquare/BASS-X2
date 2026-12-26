@@ -1,0 +1,19 @@
+# Build directories
+build/
+build-win/
+out/
+verify_out/
+
+# Blender backups & temp frames
+assets/blender/*.blend1
+assets/blender/*.blend2
+assets/ui/_frames_tmp/
+
+# IDE & OS files
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln
+.DS_Store
+Thumbs.db
