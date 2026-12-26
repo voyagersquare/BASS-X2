@@ -17,16 +17,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure CMake (Visual Studio 2022 x64)
+      - name: Configure CMake (MSVC x64)
         run: >
-          cmake -B build-win -G "Visual Studio 17 2022" -A x64
+          cmake -B build-win -A x64
           -DBASSX2_BUILD_TESTS=ON
 
       - name: Build BASS-X2 VST3, Standalone & Verification Suite (Release)
         run: >
           cmake --build build-win --config Release
           --target BASS_X2_VST3 BASS_X2_Standalone VerifyBassX2
-          -- /m
+          --parallel
 
       - name: Run 50-Preset DSP Verification Suite
         run: .\build-win\VerifyBassX2_artefacts\Release\VerifyBassX2.exe .\verify_win_out

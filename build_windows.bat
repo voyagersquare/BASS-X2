@@ -12,8 +12,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [1/3] Configuring CMake (Visual Studio 2022 x64)...
-cmake -B build-win -G "Visual Studio 17 2022" -A x64 -DBASSX2_BUILD_TESTS=ON
+echo [1/3] Configuring CMake (MSVC x64)...
+cmake -B build-win -A x64 -DBASSX2_BUILD_TESTS=ON
 if errorlevel 1 (
     echo [ERROR] CMake configure failed.
     pause
@@ -22,7 +22,7 @@ if errorlevel 1 (
 
 echo.
 echo [2/3] Building BASS-X2 VST3 and Standalone (Release)...
-cmake --build build-win --config Release --target BASS_X2_VST3 BASS_X2_Standalone -- /m
+cmake --build build-win --config Release --target BASS_X2_VST3 BASS_X2_Standalone --parallel
 if errorlevel 1 (
     echo [ERROR] Build failed.
     pause
